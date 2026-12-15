@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Наши дни">
+<meta name="theme-color" content="#d6336c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>💗 Наши дни</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; }
+  :root {
+    --bg1: #fff0f6; --bg2: #ffe0ec; --bg3: #ffd6e8;
+    --accent: #d6336c; --accent-dark: #b02a5b;
+    --accent-light: #ffe0ec; --accent-border: #ffd6e5;
+    --text: #4a2c3a; --text-soft: #b07a8e; --text-soft2: #c79aac;
+    --card-bg: #fff; --card-border: #ffe0ec;
+  }
+  body.theme-male {
+    --bg1: #eaf3fb; --bg2: #d6e9f8; --bg3: #c3ddf5;
+    --accent: #2b6cb0; --accent-dark: #1e4e82;
+    --accent-light: #d6e9f8; --accent-border: #b8d8f0;
+    --text: #1e3a5f; --text-soft: #6a8fae; --text-soft2: #8aabc7;
+    --card-bg: #fff; --card-border: #c3ddf5;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    transition: background 0.4s;
+  }
+  .bg-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-hearts span { position: absolute; font-size: 3rem; opacity: 0.14; animation: floatHeart 12s ease-in-out infinite; }
+  .bg-hearts span:nth-child(1) { top: 8%; left: 6%; font-size: 4.5rem; animation-delay: 0s; }
+  .bg-hearts span:nth-child(2) { top: 22%; right: 8%; font-size: 3rem; animation-delay: 2s; }
+  .bg-hearts span:nth-child(3) { top: 45%; left: 4%; font-size: 2.5rem; animation-delay: 4s; }
+  .bg-hearts span:nth-child(4) { top: 65%; right: 5%; font-size: 4rem; animation-delay: 1s; }
+  .bg-hearts span:nth-child(5) { bottom: 12%; left: 12%; font-size: 3.5rem; animation-delay: 3s; }
+  .bg-hearts span:nth-child(6) { top: 35%; right: 25%; font-size: 2rem; animation-delay: 5s; }
+  @keyframes floatHeart {
+    0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
+    50% { transform: translateY(-25px) rotate(8deg) scale(1.1); }
+  }
+  .app { max-width: 720px; margin: 0 auto; position: relative; z-index: 2; }
+  .gender-screen { position: fixed; inset: 0; background: linear-gradient(160deg, #fff0f6 0%, #ffe0ec 100%); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .gender-screen.hidden { display: none; }
+  .gender-box { max-width: 420px; width: 100%; background: #fff; border-radius: 22px; padding: 28px 22px; text-align: center; box-shadow: 0 10px 40px rgba(214, 51, 108, 0.25); border: 2px solid #ffe0ec; }
+  .gender-box h2 { font-size: 1.4rem; color: #d6336c; margin-bottom: 8px; font-weight: 800; }
+  .gender-box p { font-size: .9rem; color: #b07a8e; margin-bottom: 20px; }
+  .gender-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 18px; border-radius: 16px; border: none; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; transition: transform 0.1s; }
+  .gender-btn:active { transform: scale(0.97); }
+  .gender-btn.female { background: linear-gradient(135deg, #ff6b9d, #d6336c); color: #fff; box-shadow: 0 6px 20px rgba(214, 51, 108, 0.4); }
+  .gender-btn.male { background: linear-gradient(135deg, #4a90d9, #2b6cb0); color: #fff; box-shadow: 0 6px 20px rgba(43, 108, 176, 0.4); }
+  .gender-btn .emoji { font-size: 1.6rem; }
+  h1 { text-align: center; font-size: 1.5rem; color: var(--accent); margin-bottom: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; animation: titleBeat 2s ease-in-out infinite; }
+  @keyframes titleBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .heart-pulse { display: inline-block; animation: heartPulse 1.4s ease-in-out infinite; font-size: 1.4rem; }
+  @keyframes heartPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  .card { background: var(--card-bg); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(214, 51, 108, 0.12); border: 1.5px solid var(--card-border); position: relative; z-index: 2; }
+  .card h2 { font-size: .95rem; color: var(--accent); margin-bottom: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  .main-counter { text-align: center; padding: 8px 0; }
+  .main-counter .days { font-size: 5.5rem; font-weight: 900; color: var(--accent); line-height: 1; letter-spacing: -2px; text-shadow: 0 4px 20px rgba(214, 51, 108, 0.2); }
+  .main-counter .unit { font-size: 1rem; color: var(--text-soft); font-weight: 700; margin-top: 4px; text-transform: uppercase; letter-spacing: 2px; }
+  .main-counter .sub { font-size: .9rem; color: var(--text-soft2); margin-top: 8px; font-weight: 500; }
+  .live-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .live-cell { background: var(--accent-light); border-radius: 12px; padding: 12px 6px; text-align: center; border: 1px solid var(--accent-border); }
+  .live-cell .val { font-size: 1.25rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .live-cell .lbl { font-size: .7rem; color: var(--text-soft); margin-top: 3px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .field { flex: 1; min-width: 120px; }
+  .field label { display: block; font-size: .72rem; color: var(--text-soft); margin-bottom: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+  input[type="date"], input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent-border); background: var(--accent-light); font-size: .9rem; color: var(--text); font-family: inherit; -webkit-appearance: none; appearance: none; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .btn { padding: 10px 16px; border-radius: 11px; border: none; font-size: .88rem; font-weight: 700; cursor: pointer; transition: transform .08s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: var(--accent-light); color: var(--accent); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .anniv-box { background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-border) 100%); border-radius: 14px; padding: 16px; text-align: center; border: 1.5px solid var(--accent-border); }
+  .anniv-box .days-left { font-size: 2.4rem; font-weight: 900; color: var(--accent); line-height: 1; }
+  .anniv-box .lbl { font-size: .82rem; color: var(--text-soft); margin-top: 6px; font-weight: 600; }
+  .anniv-box .date { font-size: .85rem; color: var(--text-soft2); margin-top: 4px; font-weight: 500; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--accent-light); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid var(--accent-border); }
+  .stat .val { font-size: 1.35rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: .7rem; color: var(--text-soft); margin-top: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+  .achievements { display: flex; flex-direction: column; gap: 8px; }
+  .ach { padding: 10px 12px; border-radius: 12px; background: var(--accent-light); border: 1.5px solid var(--accent-border); font-size: .85rem; font-weight: 600; color: var(--text-soft); display: flex; align-items: center; gap: 10px; }
+  .ach.unlocked { background: linear-gradient(135deg, var(--accent-border) 0%, var(--accent-light) 100%); color: var(--accent-dark); border-color: var(--accent); }
+  .ach .icon { font-size: 1.3rem; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(160px); background: var(--accent); color: #fff; padding: 14px 22px; border-radius: 14px; font-weight: 700; font-size: .9rem; box-shadow: 0 10px 30px rgba(214, 51, 108, 0.4); transition: transform .4s cubic-bezier(.2,1.6,.4,1); z-index: 100; max-width: 92%; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .footer { text-align: center; padding: 16px 0 8px; font-size: .82rem; color: var(--text-soft); font-weight: 600; position: relative; z-index: 2; }
+  .footer b { color: var(--accent); font-weight: 800; }
+  .empty { text-align: center; color: var(--text-soft); font-size: .9rem; padding: 16px 0; font-weight: 500; }
+  .pair-box { display: flex; gap: 8px; align-items: center; background: var(--accent-light); border-radius: 12px; padding: 10px 12px; border: 1.5px solid var(--accent-border); margin-top: 8px; }
+  .pair-box .code { flex: 1; font-family: 'Courier New', monospace; font-size: 1rem; font-weight: 800; color: var(--accent); letter-spacing: 2px; word-break: break-all; }
+  .pair-box .status { font-size: .75rem; color: var(--text-soft); font-weight: 600; padding: 6px 10px; border-radius: 8px; background: var(--accent-light); }
+  .pair-box .status.connected { background: var(--accent); color: #fff; }
+  .feel-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feel-btn { padding: 14px 10px; border-radius: 16px; border: 2px solid var(--accent-border); background: var(--accent-light); color: var(--accent); font-weight: 800; font-size: .95rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.1s; }
+  .feel-btn:active { transform: scale(0.95); background: var(--accent-border); }
+  .feel-btn .emoji { font-size: 1.8rem; }
+  .feel-btn .txt { font-size: .8rem; letter-spacing: 1px; }
+  .feel-btn .cnt { font-size: .72rem; color: var(--text-soft); font-weight: 700; }
+  .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mood-btn { padding: 8px 4px; border-radius: 12px; border: 2px solid var(--accent-border); background: var(--accent-light); font-size: 1.4rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.1s; }
+  .mood-btn .lbl { font-size: .6rem; color: var(--text-soft); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .mood-btn.active { background: var(--accent-border); border-color: var(--accent); transform: scale(1.05); }
+  .today-mood { margin-top: 10px; padding: 10px; background: var(--accent-light); border-radius: 12px; text-align: center; border: 1.5px solid var(--accent-border); }
+  .today-mood .lbl { font-size: .72rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .today-mood .val { font-size: 1rem; color: var(--accent); font-weight: 800; margin-top: 4px; }
+  .tap-heart { position: fixed; font-size: 2rem; pointer-events: none; z-index: 99; animation: heartFly 1s ease-out forwards; }
+  @keyframes heartFly { 0% { transform: translate(0,0) scale(0.5); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(20deg); opacity: 0; } }
+  .fight-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border-radius: 16px; border: none; background: linear-gradient(135deg, #ff4757, #c0392b); color: #fff; font-size: 1.05rem; font-weight: 900; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 6px 20px rgba(192, 57, 43, 0.4); transition: transform 0.1s; margin-bottom: 14px; }
+  .fight-btn:active { transform: scale(0.97); }
+  .fight-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .fight-overlay.show { display: flex; }
+  .fight-modal { background: #fff; border-radius: 22px; padding: 22px 18px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4); animation: modalIn 0.3s ease-out; }
+  @keyframes modalIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .fight-modal h3 { font-size: 1.2rem; color: #c0392b; margin-bottom: 14px; font-weight: 900; text-transform: uppercase; }
+  .fight-card { background: linear-gradient(135deg, #fff5f8 0%, #ffe0ec 100%); border-radius: 16px; padding: 18px 14px; margin-bottom: 14px; border: 2px solid #ffd6e5; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  body.theme-male .fight-card { background: linear-gradient(135deg, #eaf3fb 0%, #d6e9f8 100%); border-color: #c3ddf5; }
+  .fight-card-text { font-size: 1rem; font-weight: 700; color: #4a2c3a; line-height: 1.5; text-align: center; }
+  body.theme-male .fight-card-text { color: #1e3a5f; }
+  .fight-counter { font-size: .78rem; color: #b07a8e; margin-bottom: 12px; font-weight: 700; }
+  .fight-nav { display: flex; gap: 10px; margin-bottom: 10px; }
+  .fight-nav button { flex: 1; padding: 12px; border-radius: 12px; border: none; background: #ffe0ec; color: #d6336c; font-weight: 800; font-size: .95rem; cursor: pointer; }
+  body.theme-male .fight-nav button { background: #d6e9f8; color: #2b6cb0; }
+  .fight-nav button:active { transform: scale(0.96); }
+  .fight-close { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg, #ff6b9d, #d6336c); color: #fff; font-weight: 900; font-size: .9rem; cursor: pointer; text-transform: uppercase; }
+  body.theme-male .fight-close { background: linear-gradient(135deg, #4a90d9, #2b6cb0); }
+  .list-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; background: var(--accent-light); border: 1.5px solid var(--accent-border); margin-bottom: 8px; }
+  .list-item.done { opacity: 0.55; }
+  .list-item .checkbox { width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; background: #fff; font-size: .85rem; }
+  .list-item .checkbox.checked { background: var(--accent); color: #fff; }
+  .list-item .body { flex: 1; }
+  .list-item .title { font-weight: 700; font-size: .9rem; color: var(--text); margin-bottom: 2px; }
+  .list-item .meta { font-size: .72rem; color: var(--text-soft); font-weight: 500; }
+  .list-item .del { background: none; border: none; color: var(--text-soft); font-size: 1.2rem; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+  canvas#moodChart { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .notif-banner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%) translateY(-120px); background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: .88rem; box-shadow: 0 8px 30px rgba(214, 51, 108, 0.45); transition: transform .4s cubic-bezier(.2,1.6,.4,1); z-index: 400; max-width: 92%; text-align: center; display: flex; align-items: center; gap: 8px; }
+  .notif-banner.show { transform: translateX(-50%) translateY(0); }
+  .notif-banner .close { background: none; border: none; color: #fff; font-size: 1.1rem; cursor: pointer; padding-left: 6px; }
+  .notif-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-light); border: 1.5px solid var(--accent-border); }
+  .notif-toggle label { flex: 1; font-size: .85rem; font-weight: 700; color: var(--text); }
+  .switch { width: 46px; height: 26px; border-radius: 13px; background: var(--accent-border); position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+  .switch.on { background: var(--accent); }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .switch.on::after { transform: translateX(20px); }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .section-header h2 { margin-bottom: 0; }
+  .section-header .count { font-size: .75rem; font-weight: 700; background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 10px; }
+  .progress-bar { width: 100%; height: 8px; border-radius: 4px; background: var(--accent-border); overflow: hidden; margin-top: 6px; }
+  .progress-bar .fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+</style>
+</head>
+<body>
+<div class="gender-screen" id="genderScreen">
+  <div class="gender-box">
+    <h2>Добро пожаловать 💗</h2>
+    <p>Выбери, кто ты — тема подстроится под тебя</p>
+    <button class="gender-btn male" id="chooseMale"><span class="emoji">💙</span><span>Мужчина</span></button>
+    <button class="gender-btn female" id="chooseFemale"><span class="emoji">💗</span><span>Девушка</span></button>
+  </div>
+</div>
+<div class="bg-hearts">
+  <span>💗</span><span>💖</span><span>💕</span><span>💘</span>
+  <span>💝</span><span>💞</span><span>❤️</span><span>💓</span>
+</div>
+<div class="app">
+  <h1><span class="heart-pulse">💗</span> Наши дни <span class="heart-pulse" style="animation-delay:0.5s">💗</span></h1>
+  <button type="button" class="fight-btn" id="fightBtn">💔 Ссора — что делать?</button>
+  <div class="card"><h2>🔔 Уведомления</h2><div class="notif-toggle"><label>Напоминания о событиях</label><div class="switch" id="notifSwitch"></div></div></div>
+  <div class="card">
+    <h2>💞 Код партнёра</h2>
+    <div class="row"><div class="field"><label>Введи код партнёра</label><input type="text" id="partnerCode" placeholder="LOVE2024" maxlength="20"></div></div>
+    <div class="btn-row"><button class="btn btn-primary" id="connectBtn">Связаться</button><button class="btn btn-ghost" id="myCodeBtn">Мой код</button></div>
+    <div class="pair-box" id="pairBox" style="display:none"><div class="code" id="myCodeDisplay">—</div><div class="status" id="pairStatus">не связан</div></div>
+  </div>
+  <div class="card" id="mainCard" style="display:none">
+    <div class="main-counter"><div class="days" id="totalDays">0</div><div class="unit">дней вместе</div><div class="sub" id="startInfo"></div></div>
+    <div class="live-grid">
+      <div class="live-cell"><div class="val" id="liveYears">0</div><div class="lbl">Лет</div></div>
+      <div class="live-cell"><div class="val" id="liveMonths">0</div><div class="lbl">Месяцев</div></div>
+      <div class="live-cell"><div class="val" id="liveDays">0</div><div class="lbl">Дней</div></div>
+      <div class="live-cell"><div class="val" id="liveHours">0</div><div class="lbl">Часов</div></div>
+      <div class="live-cell"><div class="val" id="liveMinutes">0</div><div class="lbl">Минут</div></div>
+      <div class="live-cell"><div class="val" id="liveSeconds">0</div><div class="lbl">Секунд</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Дата начала отношений</h2>
+    <div class="row"><div class="field"><label>Когда всё началось</label><input type="date" id="startDate"></div></div>
+    <div class="row"><div class="field"><label>Имена</label><input type="text" id="names" placeholder="Ты и я"></div></div>
+    <div class="btn-row"><button class="btn btn-primary" id="saveBtn">Сохранить</button><button class="btn btn-ghost" id="clearBtn">Сбросить</button></div>
+  </div>
+  <div class="card">
+    <h2>💗 Чувства</h2>
+    <div class="feel-btns">
+      <button type="button" class="feel-btn" id="missBtn"><span class="emoji">🥺</span><span class="txt">СКУЧАЮ</span><span class="cnt" id="missCnt">0</span></button>
+      <button type="button" class="feel-btn" id="loveBtn"><span class="emoji">❤️</span><span class="txt">ЛЮБЛЮ</span><span class="cnt" id="loveCnt">0</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>😊 Настроение сегодня</h2>
+    <div class="mood-grid" id="moodGrid"></div>
+    <div class="today-mood" id="todayMood" style="display:none"><div class="lbl">Сегодня ты чувствуешь</div><div class="val" id="moodVal"></div></div>
+  </div>
+  <div class="card">
+    <h2>📊 График чувств (30 дней)</h2>
+    <canvas id="moodChart" width="600" height="200"></canvas>
+    <div class="empty" id="moodChartEmpty" style="display:none">Заполняй настроение каждый день — появится график 📈</div>
+  </div>
+  <div class="card" id="annivCard" style="display:none">
+    <h2>Следующая годовщина</h2>
+    <div class="anniv-box"><div class="days-left" id="annivDays">—</div><div class="lbl" id="annivLabel">дней до годовщины</div><div class="date" id="annivDate"></div></div>
+  </div>
+  <div class="card">
+    <div class="section-header"><h2>🎁 Список желаний</h2><span class="count" id="wishCount">0</span></div>
+    <div id="wishesList"></div>
+    <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--accent-border)">
+      <div class="row"><div class="field"><label>Что хочешь</label><input type="text" id="wishTitle" placeholder="Например: наушники"></div></div>
+      <div class="row">
+        <div class="field"><label>Кто добавил</label><select id="wishWho"><option value="Я">Я</option><option value="Партнёр">Партнёр</option></select></div>
+        <div class="field"><label>Цена</label><input type="number" id="wishPrice" placeholder="5000"></div>
+      </div>
+      <button class="btn btn-primary" id="addWish">+ Добавить желание</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header"><h2>📍 Куда сходить</h2><span class="count" id="placesCount">0</span></div>
+    <div id="placesList"></div>
+    <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--accent-border)">
+      <div class="row"><div class="field"><label>Место / идея</label><input type="text" id="placeTitle" placeholder="Например: новая кофейня"></div></div>
+      <div class="row"><div class="field"><label>Кто предложил</label><select id="placeWho"><option value="Я">Я</option><option value="Партнёр">Партнёр</option></select></div></div>
+      <button class="btn btn-primary" id="addPlace">+ Предложить место</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header"><h2>📋 Планы</h2><span class="count" id="plansCount">0</span></div>
+    <div id="plansList"></div>
+    <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--accent-border)">
+      <div class="row"><div class="field"><label>План</label><input type="text" id="planTitle" placeholder="Например: поехать на море"></div></div>
+      <div class="row"><div class="field"><label>Дата</label><input type="date" id="planDate"></div></div>
+      <button class="btn btn-primary" id="addPlan">+ Добавить план</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🏆 Челленджи</h2>
+    <div id="challengesList"></div>
+  </div>
+  <div class="card" id="statsCard" style="display:none">
+    <h2>Статистика</h2>
+    <div class="stats">
+      <div class="stat"><div class="val" id="stWeeks">0</div><div class="lbl">Недель</div></div>
+      <div class="stat"><div class="val" id="stHours">0</div><div class="lbl">Часов всего</div></div>
+      <div class="stat"><div class="val" id="stMinutes">0</div><div class="lbl">Минут всего</div></div>
+      <div class="stat"><div class="val" id="stMondays">0</div><div class="lbl">Понедельников</div></div>
+    </div>
+  </div>
+  <div class="card" id="achCard" style="display:none">
+    <h2>🏆 Достижения</h2>
+    <div class="achievements" id="achievements"></div>
+  </div>
+</div>
+<div class="fight-overlay" id="fightOverlay">
+  <div class="fight-modal">
+    <h3>💔 Ссора — что делать?</h3>
+    <div class="fight-card"><div class="fight-card-text" id="fightText">—</div></div>
+    <div class="fight-counter" id="fightCounter">1 / 1000</div>
+    <div class="fight-nav"><button type="button" id="fightPrev">‹ Назад</button><button type="button" id="fightNext">Далее ›</button></div>
+    <button type="button" class="fight-close" id="fightClose">Закрыть</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="notif-banner" id="notifBanner"><span id="notifBannerText">💗</span><button class="close" id="notifBannerClose">×</button></div>
+<footer class="footer">Создатель: <b>Лебедева</b></footer>
+<script>
+const KEY = 'loveTracker_v6';
+const MOODS = [
+  { emoji: '😊', label: 'Счастье', score: 5 },
+  { emoji: '🥰', label: 'Влюблённость', score: 5 },
+  { emoji: '😌', label: 'Спокойствие', score: 4 },
+  { emoji: '😔', label: 'Грусть', score: 2 },
+  { emoji: '😢', label: 'Печаль', score: 1 },
+  { emoji: '😡', label: 'Злость', score: 1 },
+  { emoji: '😴', label: 'Усталость', score: 3 },
+  { emoji: '🤔', label: 'Задумчивость', score: 3 }
+];
+const ACHIEVEMENTS = [
+  { id: 'day1',     threshold: 1,    icon: '💗', text: 'Первый день — начало нашей сказки' },
+  { id: 'week1',    threshold: 7,    icon: '💕', text: 'Неделя вместе — уже маленькое чудо' },
+  { id: 'month1',   threshold: 30,   icon: '💖', text: 'Первый месяц — целая жизнь за спиной' },
+  { id: 'month3',   threshold: 90,   icon: '💞', text: '3 месяца — ты стал(а) моим домом' },
+  { id: 'month6',   threshold: 180,  icon: '💘', text: 'Полгода — половина года счастья' },
+  { id: 'year1',    threshold: 365,  icon: '💝', text: 'Первый год — год, который изменил всё' },
+  { id: 'days500',  threshold: 500,  icon: '💓', text: '500 дней — полтысячи причин любить тебя' },
+  { id: 'years2',   threshold: 730,  icon: '💝', text: '2 года — уже не просто вместе, а семья' },
+  { id: 'days1000', threshold: 1000, icon: '❤️', text: '1000 дней — тысяча «я тебя люблю»' },
+  { id: 'years5',   threshold: 1825, icon: '💖', text: '5 лет — вечность начинается с тебя' }
+];
+const CHALLENGES = [
+  { id: 'no_fight_7',  title: '7 дней без ссор',      days: 7, emoji: '🕊' },
+  { id: 'compliments', title: 'Неделя комплиментов',  days: 7, emoji: '💬' },
+  { id: 'date_week',   title: 'Свидание раз в неделю', days: 7, emoji: '🍽' },
+  { id: 'no_phone',    title: 'Вечер без телефонов',  days: 1, emoji: '📵' },
+  { id: 'cook',        title: 'Приготовить вместе',    days: 1, emoji: '🍳' },
+  { id: 'walk',        title: 'Прогулка каждый день',  days: 7, emoji: '🚶' }
+];
+const BASE_FEMALE = [
+  'Ты сильная и мудрая. Дай себе минуту, чтобы выдохнуть',
+  'Ссора — это не конец, а разговор, который вы ещё не закончили',
+  'Сначала спокойствие — потом слова. Ты справишься',
+  'Твои чувства важны. Скажи о них спокойно — тебя услышат',
+  'Не нужно побеждать в споре. Нужно сохранить любовь',
+  'Сделай глубокий вдох. Ты в безопасности',
+  'Он может злиться, но он всё ещё твой человек',
+  'Тишина тоже может быть ответом. Иногда это мудрее',
+  'Ты не обязана быть идеальной. Ты обязана быть честной с собой',
+  'Обними его первой. Это не слабость, это сила',
+  'Слова, сказанные в гневе, ранят сильнее, чем кажется',
+  'Завтра ты будешь смотреть на это спокойнее. Не сжигай мосты сегодня',
+  'Ты любима. Даже в этот момент',
+  'Напиши, что чувствуешь. Иногда это помогает больше, чем крик',
+  'Твоя нежность — твоя суперсила. Не прячь её',
+  'Не всё, что он говорит в гневе — правда о тебе',
+  'Ты можешь быть права и при этом одинока. Выбери любовь',
+  'Поставь себя на его место — это не оправдание, но понимание',
+  'Он тоже боится. Просто не показывает',
+  'Твоя улыбка — его слабость. Вспомни её',
+  'Скажи «я устала», а не «ты виноват»',
+  'Никто не обязан читать мысли. Говори прямо',
+  'Злость пройдёт. Слова останутся. Выбирай слова',
+  'Не принимай решений в момент сильных эмоций',
+  'Он не враг. Он твой партнёр',
+  'Если хочется плакать — поплачь. Потом станет легче',
+  'Твоя сила — в мягкости, а не в крике',
+  'Пять минут тишины спасают годы отношений',
+  'Не сравнивай его с другими. Он — твой',
+  'Иногда «прости» — это не капитуляция, а мудрость',
+  'Ты не одна в этой ссоре. Вы оба в ней',
+  'Скажи, что тебе больно. Не обвиняй — просто скажи',
+  'Он тебя выбрал. Даже сейчас',
+  'Задай вопрос: «Что я могу сделать лучше?»',
+  'Твоя любовь не должна быть наградой за хорошее поведение',
+  'Помни, почему вы вместе. Вспомни первый день',
+  'Не позволяй гордости управлять вами',
+  'Ты не обязана выигрывать. Ты обязана любить',
+  'Позволь ему быть неидеальным. Ты тоже неидеальна',
+  'Утро вечера мудренее. Отложи разговор до завтра',
+  'Если он молчит — это не значит, что ему всё равно',
+  'Иногда пауза — это и есть ответ',
+  'Напиши письмо, но не отправляй. Перечитай. Потом решай',
+  'Ты сильнее, чем думаешь. И нежнее, чем кажешься',
+  'Не разрушай то, что строилось годами, за один вечер',
+  'Скажи ему: «Я на твоей стороне, даже когда злюсь»',
+  'Обними себя. Ты заслуживаешь любви',
+  'Его раздражение — не про тебя. Это про его усталость',
+  'Выдох. Вдох. Ещё раз. Ты справишься',
+  'Ты не обязана молчать. Ты обязана выбирать слова',
+  'Ссора — это не приговор. Это возможность услышать друг друга',
+  'Позволь ему закончить мысль, даже если хочется перебить',
+  'Твоя задача — не победить, а быть понятой',
+  'Любовь важнее правоты',
+  'Ты можешь сказать «мне плохо» без обвинений',
+  'Когда ты спокойна — он слышит',
+  'Когда ты кричишь — он слышит только крик',
+  'Ты не можешь изменить его. Но можешь изменить тон',
+  'Попроси объятий вместо продолжения спора',
+  'Скажи: «Я хочу разобраться, а не поссориться»',
+  'Иногда лучший ответ — «я тебя услышала»',
+  'Не позволяй эмоциям писать вашу историю',
+  'У вас одна цель — быть счастливыми. Не забывай',
+  'Вспомни, что он сделал для тебя хорошего за последний месяц',
+  'Напиши ему, что любишь. Даже сейчас',
+  'Не тащи прошлые обиды в сегодняшний разговор',
+  'Один тёплый взгляд лечит больше, чем десять аргументов',
+  'Ты имеешь право на злость. Но не на жестокость',
+  'Помни: он не твоя собственность. Он — твой выбор',
+  'Уважай его границы, даже если тебе больно',
+  'Говори о себе: «мне больно», а не «ты плохой»',
+  'Сделай глубокий вдох перед ответом. Всегда',
+  'Он услышит тебя, если ты говоришь сердцем',
+  'Ты не можешь контролировать его. Ты можешь контролировать себя',
+  'Счастье важнее победы в споре',
+  'Иногда нужно отпустить спор, чтобы сохранить близость',
+  'Скажи ему: «Давай найдём решение вместе»',
+  'Твоя нежность сильнее любого крика',
+  'Не дай ссоре стать привычкой',
+  'Люби его сердцем, а не правилами',
+  'Он не идеален. Но он твой. Помни это',
+  'Ты тоже не идеальна. И он это принимает',
+  'Ссора — это не про «кто прав», а про «как мы справимся»',
+  'Позволь себе сделать паузу',
+  'Скажи: «Я устала. Дай мне 5 минут»',
+  'Не принимай решение «на горячую»',
+  'Твоя любовь не должна быть наказанием',
+  'Завтра будет легче. Обещаю',
+  'Спокойный разговор — это тоже мужество',
+  'Ты можешь быть сильной и плакать одновременно'
+];
+const BASE_MALE = [
+  'Ты мужчина — значит, умеешь держать себя в руках',
+  'Ссора — это не война. Это разговор',
+  'Сначала вдох, потом слова. Ты справишься',
+  'Её чувства — не атака на тебя. Это просьба о внимании',
+  'Будь сильным не в крике, а в спокойствии',
+  'Ты не проиграешь, если извинишься первым. Ты выиграешь её доверие',
+  'Сделай паузу. Пять минут тишины спасают годы отношений',
+  'Она рядом не потому, что ей некуда идти. Помни это',
+  'Слова в гневе — это оружие. Не стреляй',
+  'Сильный мужчина не тот, кто кричит, а тот, кто умеет остановиться',
+  'Обними её. Иногда это лучше тысячи слов',
+  'Ты любишь её. Вспомни это, прежде чем сказать что-то резкое',
+  'Спокойствие — твоя суперсила. Покажи её',
+  'Не нужно быть правым. Нужно быть вместе',
+  'Завтра вы оба будете жалеть о сказанном. Скажи это сегодня',
+  'Не дай эмоциям говорить за тебя',
+  'Сделай глубокий вдох. Ты не обязан решать всё сразу',
+  'Она не враг. Она твой человек',
+  'Умей слушать. Это тоже мужская сила',
+  'Не перебивай её. Дай сказать до конца',
+  'Она хочет быть услышанной, а не побеждённой',
+  'Скажи «я тебя слышу» — это уже половина решения',
+  'Не повышай голос. Это не аргумент',
+  'Лучший выход — обнять. Не пожалеть руки',
+  'Ты можешь быть прав, но холодным — это не победа',
+  'Твоя сила — в умении признать ошибку',
+  'Скажи: «Я был неправ» — это не слабость',
+  'Она запомнит не слова, а тон',
+  'Сделай паузу. Скажи: «Дай подумать»',
+  'Не уходи в молчание. Это ранит сильнее крика',
+  'Скажи, что тебе нужно время. Но не пропадай',
+  'Ты не обязан быть всегда прав. Ты обязан быть рядом',
+  'Она злится, потому что ей больно. Не наоборот',
+  'Помни: она не твоя проблема, она твой выбор',
+  'Не позволяй гордости разрушить то, что вы построили',
+  'Уважай её чувства, даже если не понимаешь их',
+  'Скажи: «Я хочу понять, а не спорить»',
+  'Спокойный разговор — это тоже мужество',
+  'Не загоняй её в угол словами',
+  'Слушай сердцем, а не ушами',
+  'Ты не обязан побеждать. Ты обязан сохранить любовь',
+  'Она не истеричка. Она устала от недопонимания',
+  'Спроси: «Что я могу сделать, чтобы тебе стало легче?»',
+  'Скажи «прости» — и не добавляй «но»',
+  'Не оправдывайся. Признай и иди дальше',
+  'Сделай шаг первым. Это сила, а не поражение',
+  'Помни, почему ты её выбрал',
+  'Вспомни её улыбку — и смягчись',
+  'Твоя задача — не выиграть, а сохранить её',
+  'Не тащи в ссору прошлые ошибки',
+  'Говори о проблеме, а не о ней',
+  'Не называй её «психованной». Она твоя девушка',
+  'Уважение — это основа даже в ссоре',
+  'Не позволяй себе того, что потом будешь стыдиться',
+  'Остынь. Потом поговорите',
+  'Скажи ей: «Ты важнее этого спора»',
+  'Твои слова могут ранить навсегда. Выбирай их',
+  'Она помнит не ссору, а как ты в ней себя вёл',
+  'Одно объятие — и половина ссоры уходит',
+  'Сделай шаг к примирению, даже если не считаешь себя виноватым',
+  'Любовь важнее правоты',
+  'Ты можешь быть сильным и нежным одновременно',
+  'Спроси себя: «Что я могу исправить сейчас?»',
+  'Не уходи из комнаты в гневе. Это пугает',
+  'Скажи: «Я рядом. Давай поговорим спокойно»',
+  'Дай ей выговориться. Не перебивай',
+  'Она не хочет ссоры. Она хочет быть услышанной',
+  'Не оставляй её одну в момент ссоры',
+  'Твоя забота лечит быстрее слов',
+  'Помни, что она тоже устала',
+  'Не сравнивай её с другими. Она — твоя',
+  'Улыбнись. Это разрядит обстановку',
+  'Признай: ты тоже не идеален',
+  'Скажи: «Я тебя люблю. И хочу разобраться»',
+  'Не дай одному вечеру испортить годы',
+  'Утро мудренее — отложи разговор',
+  'Твоя сила — в спокойствии',
+  'Она не обязана быть удобной',
+  'Уважай её мнение, даже если оно другое',
+  'Сделай глубокий вдох перед ответом',
+  'Не все слова нужно говорить вслух',
+  'Она хочет быть услышанной. Услышь',
+  'Помни: она твоя команда, а не противник',
+  'Будь на её стороне, даже когда злишься',
+  'Скажи: «Мы справимся. Вместе»',
+  'Не бросай трубку в ссоре',
+  'Не блокируй её в порыве злости',
+  'Позвони первым. Это сила',
+  'Скажи «я скучаю», даже когда злишься',
+  'Твоя задача — не победить, а обнять',
+  'Не позволяй ссоре стать привычкой',
+  'Учись говорить «мне жаль» искренне',
+  'Она достойна твоей нежности даже в ссоре',
+  'Сделай паузу. Выдохни',
+  'Помни: любовь — это выбор каждый день'
+];
+const FEMALE_ENDINGS = ['Ты справишься 💗','Ты сильнее, чем думаешь 💗','Любовь победит 💗','Ты не одна 💗','Всё будет хорошо 💗','Дыши глубже 💗','Ты достойна счастья 💗','Твои чувства важны 💗','Вы вместе — это главное 💗','Завтра будет легче 💗'];
+const MALE_ENDINGS = ['Ты справишься 💙','Ты сильнее, чем думаешь 💙','Любовь победит 💙','Ты не один 💙','Всё будет хорошо 💙','Дыши глубже 💙','Ты достоин счастья 💙','Её чувства важны 💙','Вы вместе — это главное 💙','Завтра будет легче 💙'];
+const EXTRA_FEMALE = ['Сделай вдох','Помолчи минуту','Скажи «прости»','Обними','Улыбнись','Скажи «я тебя слышу»','Сделай паузу','Напиши записку','Скажи «люблю»','Отложи телефон','Просто побудь рядом','Погладь по руке','Принеси чай','Скажи «я рядом»','Попроси время','Скажи «я подумаю»','Скажи «я устала»','Напиши «давай поговорим спокойно»','Скажи «ты мне важен»','Сделай комплимент','Вспомни первый день','Скажи «я не хочу ссоры»','Предложи прогулку','Скажи «давай начнём сначала»','Улыбнись первой','Скажи «я хочу тебя понять»','Спроси «как ты?»','Скажи «ты важен для меня»','Попроси прощения','Скажи «я скучаю»'];
+const EXTRA_MALE = ['Сделай вдох','Помолчи минуту','Скажи «прости»','Обними','Улыбнись','Скажи «я тебя слышу»','Сделай паузу','Напиши записку','Скажи «люблю»','Отложи телефон','Просто побудь рядом','Погладь по руке','Принеси чай','Скажи «я рядом»','Попроси время','Скажи «я подумаю»','Скажи «я устал»','Напиши «давай поговорим спокойно»','Скажи «ты мне важна»','Сделай комплимент','Вспомни первый день','Скажи «я не хочу ссоры»','Предложи прогулку','Скажи «давай начнём сначала»','Улыбнись первым','Скажи «я хочу тебя понять»','Спроси «как ты?»','Скажи «ты важна для меня»','Попроси прощения','Скажи «я скучаю»'];
+const ENDINGS2 = ['— и станет легче','— и всё наладится','— и вы вместе','— и любовь победит','— и завтра будет лучше'];
+function generateFightWords(base, endings, extra) {
+  const out = [];
+  base.forEach(b => out.push(b));
+  base.forEach(b => { endings.forEach(e => out.push(`${b} ${e}`)); });
+  let idx = 0;
+  while (out.length < 1000) {
+    const e = extra[idx % extra.length];
+    const e2 = ENDINGS2[Math.floor(idx / extra.length) % ENDINGS2.length];
+    const end = endings[idx % endings.length];
+    out.push(`${e} ${e2} ${end}`);
+    idx++;
+  }
+  return out.slice(0, 1000);
+}
+const FIGHT_WORDS_FEMALE = generateFightWords(BASE_FEMALE, FEMALE_ENDINGS, EXTRA_FEMALE);
+const FIGHT_WORDS_MALE = generateFightWords(BASE_MALE, MALE_ENDINGS, EXTRA_MALE);
+let state = load();
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch(e) {}
+  return { gender: null, startDate: null, names: '', myCode: null, partnerCode: null, connected: false, missCount: 0, loveCount: 0, moodToday: null, moodDate: null, moodHistory: {}, unlocked: [], wishes: [], places: [], plans: [], challenges: {}, notifEnabled: false };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function showToast(text) { const t = document.getElementById('toast'); t.textContent = text; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+function showBanner(text) { const b = document.getElementById('notifBanner'); document.getElementById('notifBannerText').textContent = text; b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 5000); }
+document.getElementById('notifBannerClose').addEventListener('click', () => document.getElementById('notifBanner').classList.remove('show'));
+function notify(title, body) { if (state.notifEnabled && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body }); } catch(e) {} } showBanner(`${title}: ${body}`); }
+function applyGender() { const screen = document.getElementById('genderScreen'); if (!state.gender) { screen.classList.remove('hidden'); return; } screen.classList.add('hidden'); if (state.gender === 'male') document.body.classList.add('theme-male'); else document.body.classList.remove('theme-male'); }
+document.getElementById('chooseMale').addEventListener('click', () => { state.gender = 'male'; save(); applyGender(); showToast('💙 Добро пожаловать!'); });
+document.getElementById('chooseFemale').addEventListener('click', () => { state.gender = 'female'; save(); applyGender(); showToast('💗 Добро пожаловать!'); });
+function renderNotifSwitch() { document.getElementById('notifSwitch').classList.toggle('on', !!state.notifEnabled); }
+document.getElementById('notifSwitch').addEventListener('click', async () => {
+  if (state.notifEnabled) { state.notifEnabled = false; save(); renderNotifSwitch(); showToast('🔕 Уведомления выключены'); return; }
+  if ('Notification' in window) {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') { state.notifEnabled = true; save(); renderNotifSwitch(); showToast('🔔 Уведомления включены'); notify('💗 Наши дни', 'Уведомления включены!'); }
+    else showToast('⚠️ Разрешите уведомления в настройках Safari');
+  } else { state.notifEnabled = true; save(); renderNotifSwitch(); showToast('🔔 Баннеры внутри включены'); }
+});
+function genCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)]; return code; }
+function renderPair() { const box = document.getElementById('pairBox'); if (state.myCode) { box.style.display = 'flex'; document.getElementById('myCodeDisplay').textContent = state.myCode; const status = document.getElementById('pairStatus'); if (state.connected) { status.textContent = 'связан 💗'; status.classList.add('connected'); } else { status.textContent = 'не связан'; status.classList.remove('connected'); } } else box.style.display = 'none'; }
+document.getElementById('myCodeBtn').addEventListener('click', () => { if (!state.myCode) { state.myCode = genCode(); save(); } renderPair(); showToast('💗 Твой код: ' + state.myCode); });
+document.getElementById('connectBtn').addEventListener('click', () => { const code = document.getElementById('partnerCode').value.trim().toUpperCase(); if (!code) return; if (!state.myCode) state.myCode = genCode(); state.partnerCode = code; state.connected = true; save(); renderPair(); showToast('💗 Связь установлена!'); notify('💞 Пара', 'Партнёр подключился по коду'); });
+function renderFeel() { document.getElementById('missCnt').textContent = state.missCount || 0; document.getElementById('loveCnt').textContent = state.loveCount || 0; }
+function heartFly(x, y) { const hearts = ['💗','💖','❤️','💕','💘','💞']; for (let i = 0; i < 8; i++) { const h = document.createElement('div'); h.className = 'tap-heart'; h.textContent = hearts[Math.floor(Math.random() * hearts.length)]; h.style.left = x + 'px'; h.style.top = y + 'px'; const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.5; const dist = 60 + Math.random() * 80; h.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); h.style.setProperty('--dy', Math.sin(angle) * dist + 'px'); document.body.appendChild(h); setTimeout(() => h.remove(), 1100); } }
+function tapFeel(kind, e) { if (kind === 'miss') state.missCount = (state.missCount || 0) + 1; else state.loveCount = (state.loveCount || 0) + 1; save(); renderFeel(); const rect = e.currentTarget.getBoundingClientRect(); heartFly(rect.left + rect.width / 2, rect.top + rect.height / 2); }
+document.getElementById('missBtn').addEventListener('click', (e) => tapFeel('miss', e));
+document.getElementById('loveBtn').addEventListener('click', (e) => tapFeel('love', e));
+function renderMood() {
+  const grid = document.getElementById('moodGrid'); grid.innerHTML = '';
+  const today = todayKey(); const activeMood = (state.moodDate === today) ? state.moodToday : null;
+  MOODS.forEach(m => {
+    const el = document.createElement('button'); el.type = 'button';
+    el.className = 'mood-btn' + (activeMood === m.label ? ' active' : '');
+    el.innerHTML = `<span>${m.emoji}</span><span class="lbl">${m.label}</span>`;
+    el.addEventListener('click', () => { state.moodToday = m.label; state.moodDate = today; state.moodHistory[today] = m.score; save(); renderMood(); renderMoodChart(); showToast(`${m.emoji} ${m.label}`); });
+    grid.appendChild(el);
+  });
+  const todayEl = document.getElementById('todayMood');
+  if (activeMood) { todayEl.style.display = 'block'; document.getElementById('moodVal').textContent = activeMood; } else todayEl.style.display = 'none';
+}
+function renderMoodChart() {
+  const canvas = document.getElementById('moodChart'); const ctx = canvas.getContext('2d');
+  const empty = document.getElementById('moodChartEmpty'); const history = state.moodHistory || {};
+  const today = new Date(); const days = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; days.push({ date: d, score: history[k] || null }); }
+  const known = days.filter(x => x.score !== null);
+  if (known.length < 2) { empty.style.display = 'block'; canvas.style.display = 'none'; return; }
+  empty.style.display = 'none'; canvas.style.display = 'block';
+  const W = canvas.width, H = canvas.height; const padL = 30, padR = 20, padT = 20, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB; ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#f0d6e0'; ctx.lineWidth = 1; ctx.font = '11px sans-serif'; ctx.fillStyle = '#b07a8e'; ctx.textAlign = 'right';
+  for (let i = 1; i <= 5; i++) { const y = padT + plotH - plotH * (i / 5); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillText(i, padL - 6, y + 4); }
+  const stepX = plotW / 29;
+  const points = days.map((d, i) => { if (d.score === null) return null; return { x: padL + stepX * i, y: padT + plotH - plotH * (d.score / 5) }; }).filter(Boolean);
+  if (points.length) { ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2.5; ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.fillStyle = '#d6336c'; points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); }); }
+}
+let fightIndex = 0;
+function getFightWords() { return state.gender === 'male' ? FIGHT_WORDS_MALE : FIGHT_WORDS_FEMALE; }
+function renderFight() { const words = getFightWords(); document.getElementById('fightText').textContent = words[fightIndex]; document.getElementById('fightCounter').textContent = `${fightIndex + 1} / ${words.length}`; }
+document.getElementById('fightBtn').addEventListener('click', () => { fightIndex = 0; renderFight(); document.getElementById('fightOverlay').classList.add('show'); });
+document.getElementById('fightPrev').addEventListener('click', () => { const words = getFightWords(); fightIndex = (fightIndex - 1 + words.length) % words.length; renderFight(); });
+document.getElementById('fightNext').addEventListener('click', () => { const words = getFightWords(); fightIndex = (fightIndex + 1) % words.length; renderFight(); });
+document.getElementById('fightClose').addEventListener('click', () => document.getElementById('fightOverlay').classList.remove('show'));
+function renderWishes() {
+  const list = document.getElementById('wishesList'); document.getElementById('wishCount').textContent = state.wishes.length;
+  if (!state.wishes.length) { list.innerHTML = '<div class="empty">Пока желаний нет — добавь первое</div>'; return; }
+  list.innerHTML = '';
+  state.wishes.forEach((w, i) => {
+    const el = document.createElement('div'); el.className = 'list-item' + (w.done ? ' done' : '');
+    el.innerHTML = `<div class="checkbox ${w.done ? 'checked' : ''}">${w.done ? '✓' : ''}</div><div class="body"><div class="title">${escapeHtml(w.title)}</div><div class="meta">Добавил: ${w.who}${w.price ? ` • ${w.price} ₽` : ''}</div></div><button class="del">×</button>`;
+    el.querySelector('.checkbox').addEventListener('click', () => { state.wishes[i].done = !state.wishes[i].done; save(); renderWishes(); });
+    el.querySelector('.del').addEventListener('click', () => { state.wishes.splice(i, 1); save(); renderWishes(); });
+    list.appendChild(el);
+  });
+}
+document.getElementById('addWish').addEventListener('click', () => {
+  const title = document.getElementById('wishTitle').value.trim(); const who = document.getElementById('wishWho').value;
+  const price = parseInt(document.getElementById('wishPrice').value) || 0; if (!title) return;
+  state.wishes.push({ title, who, price, done: false }); save();
+  document.getElementById('wishTitle').value = ''; document.getElementById('wishPrice').value = '';
+  renderWishes(); notify('🎁 Новое желание', `${who}: ${title}`);
+});
+function renderPlaces() {
+  const list = document.getElementById('placesList'); document.getElementById('placesCount').textContent = state.places.length;
+  if (!state.places.length) { list.innerHTML = '<div class="empty">Пока мест нет — предложи первое</div>'; return; }
+  list.innerHTML = '';
+  state.places.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 'list-item' + (p.done ? ' done' : '');
+    el.innerHTML = `<div class="checkbox ${p.done ? 'checked' : ''}">${p.done ? '✓' : ''}</div><div class="body"><div class="title">${escapeHtml(p.title)}</div><div class="meta">Предложил: ${p.who}</div></div><button class="del">×</button>`;
+    el.querySelector('.checkbox').addEventListener('click', () => { state.places[i].done = !state.places[i].done; save(); renderPlaces(); });
+    el.querySelector('.del').addEventListener('click', () => { state.places.splice(i, 1); save(); renderPlaces(); });
+    list.appendChild(el);
+  });
+}
+document.getElementById('addPlace').addEventListener('click', () => {
+  const title = document.getElementById('placeTitle').value.trim(); const who = document.getElementById('placeWho').value; if (!title) return;
+  state.places.push({ title, who, done: false }); save(); document.getElementById('placeTitle').value = ''; renderPlaces(); notify('📍 Новое место', `${who}: ${title}`);
+});
+function renderPlans() {
+  const list = document.getElementById('plansList'); document.getElementById('plansCount').textContent = state.plans.length;
+  if (!state.plans.length) { list.innerHTML = '<div class="empty">Пока планов нет — добавь первый</div>'; return; }
+  list.innerHTML = '';
+  state.plans.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 'list-item' + (p.done ? ' done' : '');
+    el.innerHTML = `<div class="checkbox ${p.done ? 'checked' : ''}">${p.done ? '✓' : ''}</div><div class="body"><div class="title">${escapeHtml(p.title)}</div><div class="meta">${p.date || 'без даты'}</div></div><button class="del">×</button>`;
+    el.querySelector('.checkbox').addEventListener('click', () => { state.plans[i].done = !state.plans[i].done; save(); renderPlans(); });
+    el.querySelector('.del').addEventListener('click', () => { state.plans.splice(i, 1); save(); renderPlans(); });
+    list.appendChild(el);
+  });
+}
+document.getElementById('addPlan').addEventListener('click', () => {
+  const title = document.getElementById('planTitle').value.trim(); const date = document.getElementById('planDate').value; if (!title) return;
+  state.plans.push({ title, date, done: false }); save(); document.getElementById('planTitle').value = ''; document.getElementById('planDate').value = ''; renderPlans(); notify('📋 Новый план', `${title}${date ? ' — ' + date : ''}`);
+});
+function renderChallenges() {
+  const box = document.getElementById('challengesList'); box.innerHTML = '';
+  CHALLENGES.forEach(c => {
+    const started = state.challenges[c.id]?.startDate;
+    const el = document.createElement('div'); el.className = 'list-item';
+    let status = 'не начат';
+    if (started) { const start = new Date(started); const now = new Date(); const diff = Math.floor((now - start) / 86400000) + 1; const left = Math.max(0, c.days - diff); status = left === 0 ? 'завершён 🎉' : `день ${diff} из ${c.days}`; }
+    el.innerHTML = `<div class="checkbox" style="border-color:var(--accent);font-size:1rem">${c.emoji}</div><div class="body"><div class="title">${c.title}</div><div class="meta">${status}</div>${started ? `<div class="progress-bar"><div class="fill" style="width:${Math.min(100, (Math.floor((new Date() - new Date(started)) / 86400000) + 1) / c.days * 100)}%"></div></div>` : ''}</div><button class="btn btn-ghost" style="padding:6px 10px;font-size:.75rem">${started ? 'Сброс' : 'Старт'}</button>`;
+    el.querySelector('button').addEventListener('click', () => {
+      if (state.challenges[c.id]?.startDate) delete state.challenges[c.id];
+      else { state.challenges[c.id] = { startDate: new Date().toISOString() }; notify('🏆 Челлендж', `Начали: ${c.title}`); }
+      save(); renderChallenges();
+    });
+    box.appendChild(el);
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function update() {
+  if (!state.startDate) { document.getElementById('mainCard').style.display = 'none'; document.getElementById('annivCard').style.display = 'none'; document.getElementById('statsCard').style.display = 'none'; document.getElementById('achCard').style.display = 'none'; return; }
+  document.getElementById('mainCard').style.display = 'block'; document.getElementById('annivCard').style.display = 'block';
+  document.getElementById('statsCard').style.display = 'block'; document.getElementById('achCard').style.display = 'block';
+  const start = parseKey(state.startDate); const now = new Date();
+  const totalMs = now - start; const totalSeconds = Math.floor(totalMs / 1000);
+  const totalMinutes = Math.floor(totalSeconds / 60); const totalHours = Math.floor(totalMinutes / 60);
+  const totalDays = Math.floor(totalHours / 24); const totalWeeks = Math.floor(totalDays / 7);
+  document.getElementById('totalDays').textContent = totalDays.toLocaleString('ru-RU');
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  let infoText = `С ${start.getDate()} ${months[start.getMonth()]} ${start.getFullYear()}`;
+  if (state.names) infoText += ` • ${state.names}`;
+  document.getElementById('startInfo').textContent = infoText;
+  let years = now.getFullYear() - start.getFullYear(); let monthsDiff = now.getMonth() - start.getMonth();
+  let daysDiff = now.getDate() - start.getDate(); let hoursDiff = now.getHours() - start.getHours();
+  let minutesDiff = now.getMinutes() - start.getMinutes(); let secondsDiff = now.getSeconds() - start.getSeconds();
+  if (secondsDiff < 0) { secondsDiff += 60; minutesDiff--; } if (minutesDiff < 0) { minutesDiff += 60; hoursDiff--; }
+  if (hoursDiff < 0) { hoursDiff += 24; daysDiff--; }
+  if (daysDiff < 0) { monthsDiff--; const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0); daysDiff += prevMonth.getDate(); }
+  if (monthsDiff < 0) { years--; monthsDiff += 12; }
+  document.getElementById('liveYears').textContent = years; document.getElementById('liveMonths').textContent = monthsDiff;
+  document.getElementById('liveDays').textContent = daysDiff; document.getElementById('liveHours').textContent = hoursDiff;
+  document.getElementById('liveMinutes').textContent = minutesDiff; document.getElementById('liveSeconds').textContent = secondsDiff;
+  let nextAnniv = new Date(now.getFullYear(), start.getMonth(), start.getDate());
+  if (nextAnniv < new Date(now.getFullYear(), now.getMonth(), now.getDate())) nextAnniv.setFullYear(nextAnniv.getFullYear() + 1);
+  const daysToAnniv = Math.ceil((nextAnniv - now) / 86400000);
+  document.getElementById('annivDays').textContent = daysToAnniv;
+  const annivNum = nextAnniv.getFullYear() - start.getFullYear();
+  document.getElementById('annivLabel').textContent = `${annivNum}-я годовщина через ${daysToAnniv} ${declOfNum(daysToAnniv, ['день','дня','дней'])}`;
+  document.getElementById('annivDate').textContent = `${nextAnniv.getDate()} ${months[nextAnniv.getMonth()]} ${nextAnniv.getFullYear()}`;
+  document.getElementById('stWeeks').textContent = totalWeeks.toLocaleString('ru-RU');
+  document.getElementById('stHours').textContent = totalHours.toLocaleString('ru-RU');
+  document.getElementById('stMinutes').textContent = totalMinutes.toLocaleString('ru-RU');
+  document.getElementById('stMondays').textContent = Math.floor(totalDays / 7).toLocaleString('ru-RU');
+  renderAchievements(totalDays);
+  checkUpcomingPlans(now);
+}
+function checkUpcomingPlans(now) {
+  if (!state.plans || !state.notifEnabled) return;
+  state.plans.forEach(p => { if (p.done || !p.date) return; const planDate = parseKey(p.date); const diff = Math.ceil((planDate - now) / 86400000); if (diff === 0 && !p.notifiedToday) { p.notifiedToday = true; save(); notify('📋 Сегодня план!', p.title); } });
+}
+function renderAchievements(totalDays) {
+  const box = document.getElementById('achievements'); box.innerHTML = ''; let newly = null;
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = state.unlocked && state.unlocked.includes(a.id);
+    const isNew = !unlocked && totalDays >= a.threshold;
+    if (isNew) { if (!state.unlocked) state.unlocked = []; state.unlocked.push(a.id); newly = a; }
+    const el = document.createElement('div'); const nowUnlocked = unlocked || isNew;
+    el.className = 'ach' + (nowUnlocked ? ' unlocked' : '');
+    el.innerHTML = `<span class="icon">${a.icon}</span><span>${nowUnlocked ? a.text : '???'} (${a.threshold} дн.)</span>`;
+    box.appendChild(el);
+  });
+  if (newly) { save(); showToast(`🏆 ${newly.text}!`); }
+}
+function declOfNum(n, titles) { const cases = [2, 0, 1, 1, 1, 2]; return titles[(n % 100 > 4 && n % 100 < 20) ? 2 : cases[Math.min(n % 10, 5)]]; }
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const d = document.getElementById('startDate').value; const names = document.getElementById('names').value.trim();
+  if (!d) return; state.startDate = d; state.names = names; save(); update(); showToast('💗 Сохранено!');
+});
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!confirm('Сбросить дату?')) return;
+  state.startDate = null; state.names = ''; state.unlocked = []; save();
+  document.getElementById('startDate').value = ''; document.getElementById('names').value = '';
+  update();
+});
+applyGender();
+if (state.startDate) document.getElementById('startDate').value = state.startDate;
+if (state.names) document.getElementById('names').value = state.names;
+renderNotifSwitch(); renderPair(); renderFeel(); renderMood(); renderMoodChart();
+renderWishes(); renderPlaces(); renderPlans(); renderChallenges(); update();
+setInterval(update, 1000);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
