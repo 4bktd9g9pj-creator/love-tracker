@@ -1,4 +1,4 @@
-const CACHE = 'love-tracker-v7';
+const CACHE = 'love-tracker-v8';
 
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => {
